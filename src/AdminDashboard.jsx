@@ -29,11 +29,11 @@ const AdminDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const loadBookings = async () => {
+  const loadBookings = () => {
     try {
-      const result = await window.storage.get('all_bookings', true);
+      const result = localStorage.getItem('all_bookings');
       if (result) {
-        const allBookings = JSON.parse(result.value);
+        const allBookings = JSON.parse(result);
         
         // Check for new bookings
         if (bookings.length > 0 && allBookings.length > bookings.length) {

@@ -135,11 +135,11 @@ const JacklineAirbnbBooking = () => {
     loadUserSession();
   }, []);
 
-  const loadUserSession = async () => {
+  const loadUserSession = () => {
     try {
-      const sessionResult = await window.storage.get('current_user');
+      const sessionResult = localStorage.getItem('current_user');
       if (sessionResult) {
-        const userId = JSON.parse(sessionResult.value);
+        const userId = JSON.parse(sessionResult);
         setCurrentUserId(userId);
         loadUserBookings(userId);
       }
@@ -148,35 +148,35 @@ const JacklineAirbnbBooking = () => {
     }
   };
 
-  const loadBookings = async () => {
+  const loadBookings = () => {
     try {
-      const result = await window.storage.get('all_bookings', true);
+      const result = localStorage.getItem('all_bookings');
       if (result) {
-        setBookings(JSON.parse(result.value));
+        setBookings(JSON.parse(result));
       }
     } catch (error) {
       setBookings([]);
     }
   };
 
-  const loadUserBookings = async (userId) => {
+  const loadUserBookings = (userId) => {
     try {
-      const result = await window.storage.get(`user_bookings_${userId}`);
+      const result = localStorage.getItem(`user_bookings_${userId}`);
       if (result) {
-        setUserBookings(JSON.parse(result.value));
+        setUserBookings(JSON.parse(result));
       }
     } catch (error) {
       setUserBookings([]);
     }
   };
 
-  const saveBookings = async (newBookings) => {
-    await window.storage.set('all_bookings', JSON.stringify(newBookings), true);
+  const saveBookings = (newBookings) => {
+    localStorage.setItem('all_bookings', JSON.stringify(newBookings));
     setBookings(newBookings);
   };
 
-  const saveUserBookings = async (userId, userBookingsList) => {
-    await window.storage.set(`user_bookings_${userId}`, JSON.stringify(userBookingsList));
+  const saveUserBookings = (userId, userBookingsList) => {
+    localStorage.setItem(`user_bookings_${userId}`, JSON.stringify(userBookingsList));
     setUserBookings(userBookingsList);
   };
 
@@ -229,7 +229,7 @@ const JacklineAirbnbBooking = () => {
       let userId = currentUserId;
       if (!userId) {
         userId = `USER_${Date.now()}`;
-        await window.storage.set('current_user', JSON.stringify(userId));
+        localStorage.setItem('current_user', JSON.stringify(userId));
         setCurrentUserId(userId);
       }
 
@@ -766,7 +766,7 @@ const JacklineAirbnbBooking = () => {
 
             <button
               onClick={handleBooking}
-              disabled={!userInfo.name || !userInfo.email || !userInfo.phone || loading}
+              disabled={!userInfo.name ||  !userInfo.phone || loading}
               className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-medium text-lg disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
               {loading ? 'Processing...' : 'Proceed to Payment'}
