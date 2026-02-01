@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Users, Wifi, Car, Home, Droplet, Tv, Phone, Mail, MessageCircle, Check, X, Clock, CreditCard } from 'lucide-react';
+import AdminDashboard from './AdminDashboard';
 
 const JacklineAirbnbBooking = () => {
   const [currentPage, setCurrentPage] = useState('home');
+  const [adminPassword, setAdminPassword] = useState('');
   const [selectedUnit, setSelectedUnit] = useState(null);
   const [bookingData, setBookingData] = useState({
     checkIn: '',
@@ -376,6 +378,62 @@ const JacklineAirbnbBooking = () => {
     );
   };
 
+  // ADMIN PAGE
+  if (currentPage === 'admin' && adminPassword === '429090') {
+    return <AdminDashboard />;
+  }
+
+  // ADMIN LOGIN PAGE
+  if (currentPage === 'adminLogin') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center px-4">
+        <div className="bg-white rounded-lg shadow-2xl p-8 w-full max-w-md">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2 text-center">Admin Dashboard</h2>
+          <p className="text-gray-600 text-center mb-6">Enter password to access</p>
+          
+          <div className="space-y-4">
+            <input
+              type="password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              placeholder="Enter admin password"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+              onKeyPress={(e) => {
+                if (e.key === 'Enter' && adminPassword === '429090') {
+                  setCurrentPage('admin');
+                }
+              }}
+            />
+            
+            <button
+              onClick={() => {
+                if (adminPassword === '429090') {
+                  setCurrentPage('admin');
+                } else {
+                  alert('Incorrect password');
+                  setAdminPassword('');
+                }
+              }}
+              className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium"
+            >
+              Access Dashboard
+            </button>
+            
+            <button
+              onClick={() => {
+                setCurrentPage('home');
+                setAdminPassword('');
+              }}
+              className="w-full bg-gray-300 text-gray-900 py-2 rounded-lg hover:bg-gray-400 font-medium"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // HOME PAGE
   if (currentPage === 'home') {
     const availableUnits = getAvailableUnits();
@@ -390,14 +448,22 @@ const JacklineAirbnbBooking = () => {
                 <h1 className="text-2xl sm:text-3xl font-bold text-blue-600">Jackline's Airbnb</h1>
                 <p className="text-sm text-gray-600">Quality Apartments in Nairobi</p>
               </div>
-              {currentUserId && (
+              <div className="flex gap-2">
+                {currentUserId && (
+                  <button
+                    onClick={() => setCurrentPage('myBookings')}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 text-sm sm:text-base"
+                  >
+                    My Bookings
+                  </button>
+                )}
                 <button
-                  onClick={() => setCurrentPage('myBookings')}
-                  className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 text-sm sm:text-base"
+                  onClick={() => setCurrentPage('adminLogin')}
+                  className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 text-sm sm:text-base"
                 >
-                  My Bookings
+                  Admin
                 </button>
-              )}
+              </div>
             </div>
           </div>
         </header>
