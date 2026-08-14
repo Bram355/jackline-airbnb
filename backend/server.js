@@ -8,7 +8,8 @@ const bodyParser = require('body-parser');
 
 const ghlService = require('./services/ghlService');
 const metaService = require('./services/metaService');
-const n8nService = require('./services/n8nService');
+// ✅ FIX: Import and instantiate n8nService with webhook URL
+const n8nService = require('./services/n8nService')(process.env.N8N_WEBHOOK_URL);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -125,14 +126,7 @@ app.post('/api/bookings', async (req, res) => {
     // 7. Send WhatsApp confirmation via GHL
     await ghl.sendWhatsAppMessage(
       contact.id,
-      'booking_confirmation',
-      {
-        guest_name: guestName,
-        check_in: checkIn,
-        check_out: checkOut,
-        property_name: propertyId,
-        booking_id: appointment.id
-      }
+      `🎉 Booking Confirmed!\n\nHello ${guestName},\n\nYour booking at ${propertyId} is confirmed.\n📅 Check-in: ${checkIn}\n📅 Check-out: ${checkOut}\n👥 Guests: ${guests}\n\nThank you for choosing us!`
     );
 
     res.status(201).json({
