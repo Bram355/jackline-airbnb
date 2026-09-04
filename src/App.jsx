@@ -29,8 +29,8 @@ const JacklineAirbnbBooking = () => {
   const [selectedPhoto, setSelectedPhoto] = useState(0);
 
   // ============ N8N WEBHOOK CONFIGURATION ============
-  // Use your n8n cloud webhook URL
-  const N8N_WEBHOOK_URL = 'https://jackline-airbnb.app.n8n.cloud/webhook/booking';
+  // Updated to production webhook endpoint (on airbnb-app instance)
+  const N8N_WEBHOOK_URL = 'https://airbnb-app.app.n8n.cloud/webhook/airbnb-booking';
 
   // ============ PROPERTY DATA (UNCHANGED) ============
   const properties = [
@@ -224,7 +224,7 @@ const JacklineAirbnbBooking = () => {
     return nights * selectedUnit.price;
   };
 
-  // ============ 🚀 UPDATED: Send to n8n Webhook ============
+  // ============ UPDATED: Send to n8n Webhook (simplified response handling) ============
   const sendToN8n = async (bookingDetails) => {
     try {
       console.log('📤 Sending booking to n8n...', bookingDetails);
@@ -249,14 +249,15 @@ const JacklineAirbnbBooking = () => {
         }),
       });
 
-      const data = await response.json();
-      
+      // Simply check if the request was successful; avoid parsing JSON
+      // because the webhook may return a minimal body (responseMode: onReceived)
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to send to n8n');
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to send to n8n');
       }
       
-      console.log('✅ n8n webhook response:', data);
-      return data;
+      console.log('✅ n8n webhook request succeeded (status:', response.status, ')');
+      return { success: true };
       
     } catch (error) {
       console.error('❌ n8n webhook error:', error);
@@ -520,12 +521,12 @@ const JacklineAirbnbBooking = () => {
                 </button>
               </div>
             </div>
-            {/* n8n integration status badge */}
+            {/* n8n integration status badge - updated webhook domain */}
             <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
               <span className="inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
               <span>n8n Automation Active</span>
               <span className="text-gray-300">|</span>
-              <span className="text-gray-400">Webhook: jackline-airbnb.app.n8n.cloud</span>
+              <span className="text-gray-400">Webhook: airbnb-app.app.n8n.cloud</span>
             </div>
           </div>
         </header>
